@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Axborot tizimining dasturiy tuzilishini loyihalash</title>
+<meta name="claude:search" content="Oʻzbek tilidagi interaktiv taqdimot: axborot tizimi arxitekturasi. Qatlamli arxitektura, MVC, monolit va mikroservis, arxitektura konstruktori va viktorina. Klaviatura bilan boshqariladigan slaydlar, taqdimotchi izohlari.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7ff;--fg:#10183a;--mut:#4d5b87;--card:#fff;--line:#cfd8f3;--ac:#0a7bd1;--ok:#1a9b52;--bad:#d62f44;--wa:#c27a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--fg:#eaf0ff;--mut:#9fb0d6;--card:#141b34;--line:#2a3560;--ac:#4cc9f0;--ok:#2ecc71;--bad:#ff5d6c;--wa:#ffb703}}
+:root[data-theme="dark"]{--bg:#0b1020;--fg:#eaf0ff;--mut:#9fb0d6;--card:#141b34;--line:#2a3560;--ac:#4cc9f0;--ok:#2ecc71;--bad:#ff5d6c;--wa:#ffb703}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:clamp(16px,1.9vw,24px)/1.45 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#bar{height:5px;background:var(--ac);transition:width .3s;width:0}
+main{flex:1;position:relative;overflow:auto}
+.s{display:none;min-height:100%;padding:4vh 6vw;flex-direction:column;justify-content:center;gap:2vh;animation:in .4s}
+.s.on{display:flex}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:clamp(30px,5.5vw,72px);margin:0;line-height:1.1}h2{font-size:clamp(24px,3.6vw,46px);margin:0}
+.mut{color:var(--mut)}.ac{color:var(--ac)}
+.row{display:flex;gap:2vw;flex-wrap:wrap}.row>*{flex:1;min-width:220px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:1.2vw 1.6vw}
+button{font:inherit;cursor:pointer;background:var(--ac);color:#fff;border:0;border-radius:12px;padding:.5em 1.1em}
+button.g{background:var(--card);color:var(--fg);border:2px solid var(--line)}
+button.sel{border-color:var(--ac);background:var(--ac);color:#fff}
+.lay{display:flex;flex-direction:column;gap:1vh}
+.L{padding:.7em 1em;border-radius:12px;border:2px solid var(--line);background:var(--card);transition:.3s}
+.L.hot{border-color:var(--ac);background:var(--ac);color:#fff;transform:scale(1.03)}
+.cap{min-height:3em;font-weight:600}
+.mod{padding:.8em;border-radius:12px;border:2px solid var(--ok);text-align:center;cursor:pointer;transition:.3s}
+.mod.down{border-color:var(--bad);background:var(--bad);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
+.ok{color:var(--ok)}.warn{color:var(--wa)}.bad{color:var(--bad)}
+.meter{height:14px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok);transition:.4s;width:0}
+.opt{display:block;width:100%;text-align:left;margin:.4em 0}
+#nav{display:flex;justify-content:space-between;align-items:center;padding:.6vh 2vw;gap:1vw}
+#notes{display:none;position:fixed;left:2vw;right:2vw;bottom:7vh;background:var(--card);border:2px solid var(--wa);border-radius:14px;padding:1em 1.3em;font-size:.85em;z-index:5}
+#notes b{color:var(--wa)}
+ul{margin:.3em 0;padding-left:1.2em}
+#bar{box-shadow:0 0 12px var(--ac)}
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(70px);opacity:.22;width:46vmax;height:46vmax}
+body::before{background:var(--ac);top:-18vmax;left:-12vmax;animation:dr 16s ease-in-out infinite alternate}
+body::after{background:#a855f7;bottom:-20vmax;right:-14vmax;animation:dr 20s ease-in-out infinite alternate-reverse}
+@keyframes dr{to{transform:translate(8vw,6vh) scale(1.2)}}
+.s.on>*{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.s.on>*:nth-child(2){animation-delay:.1s}.s.on>*:nth-child(3){animation-delay:.2s}.s.on>*:nth-child(4){animation-delay:.3s}.s.on>*:nth-child(n+5){animation-delay:.4s}
+@keyframes up{from{opacity:0;transform:translateY(28px) scale(.98);filter:blur(6px)}}
+h1{background:linear-gradient(90deg,var(--fg),var(--ac),#a855f7,var(--fg));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.s.on>h1{animation:up .7s both,sh 8s linear infinite}@keyframes sh{to{background-position:300% 0}}
+.card{transition:.3s}.card:hover{transform:translateY(-4px);border-color:var(--ac);box-shadow:0 14px 34px color-mix(in srgb,var(--ac) 28%,transparent)}
+button{transition:.2s;min-height:44px}button:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 35%,transparent)}button:active{transform:scale(.96)}
+.lay{position:relative;padding-left:22px}.lay::before{content:"";position:absolute;left:5px;top:12px;bottom:12px;border-left:2px dashed var(--line)}
+.pkt{position:absolute;left:-4px;top:12px;width:20px;height:20px;border-radius:50%;background:var(--wa);box-shadow:0 0 0 4px color-mix(in srgb,var(--wa) 30%,transparent),0 0 22px 8px var(--wa);transition:top .9s cubic-bezier(.6,0,.3,1);opacity:0;z-index:2}
+.L.hot{animation:pl 1s ease-in-out infinite alternate}@keyframes pl{to{box-shadow:0 0 26px var(--ac)}}
+.mod{transition:.3s}.mod:not(.down){animation:gl 2.6s ease-in-out infinite}.mod:hover{transform:scale(1.05)}
+@keyframes gl{50%{box-shadow:0 0 16px color-mix(in srgb,var(--ok) 55%,transparent)}}
+.mod.down,.shk{animation:sk .5s}
+@keyframes sk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.meter i{background:linear-gradient(90deg,var(--ok),var(--ac),#a855f7);background-size:200%;animation:mv 2s linear infinite}@keyframes mv{to{background-position:200% 0}}
+.pop{animation:pp .5s}@keyframes pp{50%{transform:scale(1.04);box-shadow:0 0 22px var(--ok)}}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:9;pointer-events:none;animation:fl var(--d) linear forwards}
+@keyframes fl{to{transform:translate(var(--x),108vh) rotate(720deg)}}
+.nd{animation:nd 3s ease-in-out infinite}@keyframes nd{50%{transform:translateY(-4px)}}
+.flow{stroke-dasharray:6 6;animation:dh 1s linear infinite}@keyframes dh{to{stroke-dashoffset:-12}}
+svg.hero{width:100%;max-width:720px;height:auto}.L small{font-weight:400;color:var(--mut)}.L.hot small{color:#fff}.tm{font-size:.78em;margin:.5em 0 0}.tm b{color:var(--ac)}
+@media(max-width:760px){.s{padding:3vh 5vw;gap:1.6vh}.row>*{min-width:0;flex:1 1 100%}#blk>*{flex:1 1 44%}.grid{gap:2vw}.card{padding:12px 14px}#nav{flex-wrap:wrap;justify-content:center;padding:6px 3vw}#notes{bottom:14vh;max-height:40vh;overflow:auto}h1{font-size:clamp(26px,8vw,40px)}h2{font-size:clamp(21px,6vw,30px)}svg.hero{max-width:100%}body::before,body::after{opacity:.15}}
+@media(max-height:560px){.s{padding:2vh 5vw;gap:1vh}h1{font-size:clamp(24px,5vw,40px)}h2{font-size:clamp(20px,3.4vw,30px)}}
+@media(prefers-reduced-motion:reduce){body::before,body::after,.mod,.s.on>h1{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main>
+
+<section class="s on" data-n="Kirish: ‘arxitektura’ so’zini binoga o’xshatib tushuntiring. Poydevorsiz va rejasiz bino qurilmaydi, dastur ham shunday. Dasturiy arxitektura — tizim qismlari (modullar) nima qilishi va ular bir-biri bilan qanday gaplashishi haqidagi asosiy qarorlar. Bu qarorlarni keyin o’zgartirish juda qimmat. Restoran misoli: zal, oshxona va ombor alohida bo’lgani uchun menyuni o’zgartirsangiz ombor buzilmaydi — dasturda ham shunday.">
+<div class="mut">Ma’ruza · Axborot tizimlari</div>
+<h1>Axborot tizimining <span class="ac">dasturiy tuzilishini</span> loyihalash</h1>
+<svg class="hero" viewBox="0 0 640 80" role="img" aria-label="Interfeys, API, mantiq va baza qatlamlari"><path class="flow" d="M120 40H180M290 40H350M460 40H520" style="stroke:var(--ac);stroke-width:2;fill:none"/><g font-size="15" text-anchor="middle" style="fill:var(--fg)"><g class="nd"><rect x="10" y="18" width="110" height="44" rx="12" style="fill:var(--card);stroke:var(--ac);stroke-width:2"/><text x="65" y="45">Interfeys</text></g><g class="nd" style="animation-delay:.5s"><rect x="180" y="18" width="110" height="44" rx="12" style="fill:var(--card);stroke:var(--ac);stroke-width:2"/><text x="235" y="45">API</text></g><g class="nd" style="animation-delay:1s"><rect x="350" y="18" width="110" height="44" rx="12" style="fill:var(--card);stroke:var(--ac);stroke-width:2"/><text x="405" y="45">Mantiq</text></g><g class="nd" style="animation-delay:1.5s"><rect x="520" y="18" width="110" height="44" rx="12" style="fill:var(--card);stroke:var(--ac);stroke-width:2"/><text x="575" y="45">Baza</text></g></g><circle r="7" cy="40" style="fill:var(--wa)"><animateMotion dur="4s" repeatCount="indefinite" path="M65 0H575"/></circle></svg>
+<div class="card"><b>Oddiy tilda:</b> dasturiy tuzilish — dastur qanday <b>qismlarga bo’linishi</b> va qismlar bir-biri bilan <b>qanday gaplashishi</b> haqidagi reja. Xuddi bino chizmasi kabi: avval reja, keyin qurilish.</div><div class="row"><div class="card"><b>🍽 Restoran misoli</b><br>Zal (mijoz ko’radi) = <span class="ac">interfeys</span><br>Oshpaz (qoida bo’yicha tayyorlaydi) = <span class="ac">mantiq</span><br>Ombor (mahsulot saqlanadi) = <span class="ac">baza</span></div><div class="card"><b>Bugun o’rganamiz</b><ul><li>Nega reja kerak</li><li>Qatlamlar va MVC</li><li>Monolit va mikroservis</li><li>O’zingiz tizim yig’asiz</li></ul></div></div>
+<p>Boshqarish: <b>←</b> <b>→</b> yoki bo’sh joy · <b>N</b> — taqdimotchi izohi</p>
+</section>
+
+<section class="s" data-n="Muhim fikr: arxitektura — o’zgarishga tayyorlik. Talab har doim o’zgaradi (yangi to’lov turi, yangi til). Aralash kodda bitta o’zgarish ko’p joyni buzadi. Qatlamli kodda o’zgarish bitta joyda qoladi. Tugmani bosib farqni ko’rsating. Avval vaziyatni oddiy tilda ayting: bitta o’zgarish uch joyga tegadi (interfeys, qoida, baza).">
+<h2>Nega arxitektura kerak?</h2>
+<div class="card"><b>Vaziyat:</b> sizning saytingizda hozir faqat naqd pul bilan to’lov bor. Mijoz aytdi: <b>«Click/Payme orqali to’lov ham qo’shing!»</b><br><b>Buning uchun 3 ta ish kerak:</b><ol><li><b>Interfeys:</b> to’lov sahifasida yangi tugma</li><li><b>Qoida:</b> to’lovni tekshirish va komissiya hisoblash</li><li><b>Baza:</b> to’lov turini saqlash</li></ol><b>Savol:</b> bu 3 ta ish kodning <u>qayerida</u> turibdi? Tugmani bosing.</div>
+<button id="chg" style="align-self:flex-start">Talab o’zgardi!</button>
+<div class="row">
+<div class="card"><h2 class="bad">Arxitekturasiz</h2><p>Interfeys, qoida va SQL <b>aralash</b> yozilgan. Qaysi qator nimaga javob berishini topish qiyin.</p><p id="o1" class="mut">—</p></div>
+<div class="card"><h2 class="ok">Qatlamli</h2><p>Interfeys, qoida va baza <b>alohida</b> joylarda. Qayerni o’zgartirish aniq ma’lum.</p><p id="o2" class="mut">—</p></div>
+</div>
+</section>
+
+<section class="s" data-n="Qatlamli arxitektura: har qatlam faqat o’zining ishini qiladi va faqat qo’shni qatlam bilan gaplashadi. Tugmani bosing: so’rov yuqoridan pastga tushadi, javob esa qaytadi. Talabalardan so’rang: ‘Agar bazani almashtirsak, qaysi qatlam o’zgaradi?’ Javob: faqat pastki ikkitasi.">
+<h2>Bitta so’rov sayohati</h2>
+<p class="mut">Talaba «Mening baholarim» tugmasini bosdi. Nima sodir bo’ladi?</p>
+<div class="row"><div class="lay" id="lay"></div>
+<div class="card"><button id="run">▶ So’rov yuborish</button><p class="cap" id="cap">Tugmani bosing</p><p class="tm"><b>So’rov (request)</b> — foydalanuvchining serverga savoli.<br><b>Javob (response)</b> — serverning qaytargan natijasi.<br><b>JSON</b> — ma’lumot almashish formati, masalan {"ism":"Ali","ball":90}.<br><b>API</b> — frontend va server gaplashadigan «eshik».<br><b>SQL</b> — bazaga buyruq tili, masalan SELECT * FROM baholar.</p></div></div>
+</section>
+
+<section class="s" data-n="MVC — qatlamli g’oyaning veb-dasturlardagi mashhur ko’rinishi. Model — ma’lumot va qoidalar. View — foydalanuvchi ko’radigan ko’rinish. Controller — so’rovni qabul qilib, Model va View’ni bog’laydi. Misol: Express.js’da route = controller, Mongoose model = model, React komponent = view.">
+<h2>MVC: uch rol</h2>
+<div class="row" id="mvc"></div>
+<div class="card cap" id="mvcc">Rolni bosing</div>
+<div class="row"><div class="card"><b class="ac">Model</b> — ma’lumot va qoidalar.<p class="tm"><b>Mongoose sxema</b> — maydonlar va qoidani tasvirlaydi (ism majburiy, ball 0–100). Noto’g’ri ma’lumotni rad etadi.</p></div><div class="card"><b class="ac">View</b> — ko’rinish.<p class="tm"><b>React komponent</b> — interfeysning qayta ishlatiladigan bo’lagi (jadval, tugma). Faqat ma’lumotni chizadi, qoida bilmaydi.</p></div><div class="card"><b class="ac">Controller</b> — yo’naltiruvchi.<p class="tm"><b>Express route</b> — manzilni funksiyaga bog’laydi (GET /students). <b>req</b> — kelgan so’rov, <b>res</b> — qaytariladigan javob.</p></div></div>
+</section>
+
+<section class="s" data-n="Monolit — hammasi bitta dastur. Qurish va joylash oson, kichik loyiha uchun ideal. Lekin bitta xato hammasini to’xtatishi mumkin. Mikroservis — mustaqil xizmatlar. Chidamli va masshtablanadi, lekin murakkab (tarmoq, ko’p joylash). Xulosa: kichik jamoa uchun monolitdan boshlash odatda to’g’ri.">
+<h2>Monolit va mikroservis</h2>
+<p class="mut">Tasavvur qiling: <b>Foydalanuvchi</b> modulida xato chiqdi. Modulni bosing — bu «xato chiqdi» degani. <b class="ok">Yashil</b> — ishlayapti, <b class="bad">qizil</b> — ishlamayapti.</p>
+<div class="row">
+<div class="card"><h2>Monolit</h2><p class="mut">Hamma modul <b>bitta dastur</b> ichida. Misol: bitta uy, bitta umumiy svet liniyasi.</p><div class="grid" id="m1"></div><p class="cap" id="c1"></p></div>
+<div class="card"><h2>Mikroservis</h2><p class="mut">Har modul <b>alohida kichik dastur</b>. Misol: alohida kvartiralar, har birining o’z svet liniyasi.</p><div class="grid" id="m2"></div><p class="cap" id="c2"></p></div>
+</div>
+<button class="g" id="rst" style="align-self:flex-start">↻ Tiklash</button>
+</section>
+
+<section class="s" data-n="Amaliy mashq: talabalar bloklarni tanlab o’z tizimini yig’adi. Dastur qoidalarni tekshiradi: Frontend API’siz ishlamaydi, API bazasiz ma’lumot saqlamaydi, autentifikatsiyasiz xavfsiz emas, keshsiz sekin. Auditoriyadan ‘nega?’ deb so’rang — munozara shu yerda bo’ladi.">
+<h2>Arxitektura konstruktori</h2>
+<p class="mut">Kutubxona tizimini yig’ing: kerakli bloklarni tanlang.</p>
+<div class="row" id="blk" style="flex:none"></div>
+<div class="meter"><i id="mt"></i></div>
+<ul id="msg"></ul>
+</section>
+
+<section class="s" data-n="Viktorina: 10 ta savol. Har javobdan keyin izohni o’qing. Xatoga yo’l qo’ying: talabalar xatodan yaxshi o’rganadi.">
+<h2>Bilimni sinash <span class="mut" id="qn"></span></h2>
+<div class="card"><p id="qq" style="font-weight:700"></p><div id="qo"></div><p id="qe" class="cap"></p></div>
+<button class="g" id="qx" style="align-self:flex-start;display:none">Keyingisi →</button>
+</section>
+
+<section class="s" data-n="Yakun: uchta asosiy fikrni takrorlang. 1) Arxitektura — o’zgarishga tayyorlik. 2) Qatlamlarga ajrating, har biri bitta ish qilsin. 3) Kichikdan boshlang (monolit), kerak bo’lsa bo’ling. Uy vazifasi: o’z tizimingiz (masalan, kollej kutubxonasi) arxitekturasini chizib keling.">
+<h1>Xulosa</h1>
+<ul>
+<li><b>Arxitektura</b> — o’zgarishga tayyorlik uchun qilingan asosiy qarorlar.</li>
+<li><b>Qatlamlarga ajrating:</b> taqdimot, mantiq, ma’lumot — har biri bitta ish qiladi.</li>
+<li><b>Kichikdan boshlang:</b> avval monolit, kerak bo’lsa mikroservisga bo’ling.</li>
+</ul>
+<p class="ac"><b>Uy vazifasi:</b> o’zingiz bilgan tizimning (kutubxona, kollej sayti) arxitekturasini chizib keling.</p>
+</section>
+
+</main>
+<div id="notes"></div>
+<div id="nav"><button class="g" id="pv">←</button><span class="mut" id="cnt"></span><span><button class="g" id="nt">Izoh (N)</button> <button id="nx">→</button></span></div>
+
+<script>
+const $=id=>document.getElementById(id),S=[...document.querySelectorAll('.s')];let i=0;
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k==i));$('bar').style.width=(i+1)/S.length*100+'%';$('cnt').textContent=(i+1)+' / '+S.length;$('notes').innerHTML='<b>Izoh:</b> '+(S[i].dataset.n||'')}
+$('nx').onclick=()=>go(i+1);$('pv').onclick=()=>go(i-1);
+const tn=()=>{const n=$('notes');n.style.display=n.style.display=='block'?'none':'block'};$('nt').onclick=tn;
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}else if(['ArrowLeft','PageUp'].includes(e.key))go(i-1);else if(e.key=='n'||e.key=='N')tn()});
+go(0);let tx=0;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>70&&!e.target.closest('button'))go(i+(d<0?1:-1))},{passive:true});
+
+$('chg').onclick=()=>{$('o1').innerHTML='<ul><li>Tugma kodi 6 ta faylga tarqalgan</li><li>To’lov qoidasi 5 ta joyda takrorlangan</li><li>SQL 4 ta joyda yozilgan</li></ul><b class="bad">Hammasini topib o’zgartirish kerak. Bittasini unutsangiz — xato! 😱</b>';$('o2').innerHTML='<ul><li>Interfeys: faqat <b>1 ta</b> komponent</li><li>Qoida: faqat <b>to’lov mantiqi</b> fayli</li><li>Baza: faqat <b>1 ta</b> so’rov</li></ul><b class="ok">Har biri aniq joyda, boshqa qismlarga tegilmaydi ✅</b><br><span class="mut">(Raqamlar tushuntirish uchun misol)</span>'};
+
+const L=[['Taqdimot qatlami','Brauzer tugma bosilganini JSON so’rovga aylantirib yuboradi'],['Biznes-mantiq qatlami','Qoidalar: talaba faolmi? Ruxsati bormi?'],['Ma’lumotlarga kirish qatlami','So’rov SQL buyrug’iga aylanadi'],['Ma’lumotlar bazasi','Baholar topiladi va yuqoriga qaytariladi']];
+const lay=$('lay');const D=['Foydalanuvchi ko’radigan va bosadigan qism (React, HTML). So’rovni yuboradi, javobni chizadi.','Qoidalar: ruxsat, tekshiruv, hisob-kitob. Tizimning «miyasi».','Bazaga so’rov yozadi (SQL yoki Mongoose). Bazaga faqat shu qatlam tegadi.','Ma’lumot saqlanadigan joy (MySQL, PostgreSQL, MongoDB).'];L.forEach((x,k)=>{const d=document.createElement('div');d.className='L';d.innerHTML='<b>'+x[0]+'</b><br><small>'+D[k]+'</small>';lay.append(d)});const pk=document.createElement('div');pk.className='pkt';lay.append(pk);
+const sl=ms=>new Promise(r=>setTimeout(r,ms));let busy=0;
+$('run').onclick=async()=>{if(busy)return;busy=1;const E=[...lay.querySelectorAll('.L')],seq=[0,1,2,3,2,1,0];
+for(let k=0;k<seq.length;k++){E.forEach(e=>e.classList.remove('hot'));E[seq[k]].classList.add('hot');pk.style.top=E[seq[k]].offsetTop+E[seq[k]].offsetHeight/2-10+'px';pk.style.opacity=1;$('cap').textContent=(k<4?'⬇ ':'⬆ ')+L[seq[k]][1];await sl(1100)}
+E.forEach(e=>e.classList.remove('hot'));$('cap').textContent='✅ Javob foydalanuvchi ekranida. Har qatlam faqat o’z ishini qildi.';busy=0};
+
+const M=[['Model','Ma’lumot va qoidalar: talaba, baho, tekshiruvlar. Misol: Mongoose sxemasi.'],['View','Foydalanuvchi ko’radigan narsa: jadval, forma. Misol: React komponenti.'],['Controller','So’rovni qabul qilib Model va View’ni bog’laydi. Misol: Express route.']];
+M.forEach((m,k)=>{const b=document.createElement('button');b.className='g';b.textContent=m[0];b.onclick=()=>{[...$('mvc').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('mvcc').textContent=m[1]};$('mvc').append(b)});
+
+const N=['Foydalanuvchi','Kurslar','To’lov','Hisobot'];
+function mk(id,cid,mono){const g=$(id);g.innerHTML='';$(cid).textContent='';N.forEach((n,k)=>{const d=document.createElement('div');d.className='mod';d.textContent=n;d.onclick=()=>{[...g.children].forEach((e,j)=>e.classList.toggle('down',mono||j==k));$(cid).innerHTML=mono?'<span class="bad">Butun tizim to’xtadi!</span> Hammasi bitta dastur, shuning uchun bitta xato hammasini yiqitdi.':'<span class="warn">Faqat «'+n+'» ishlamayapti,</span> <span class="ok">qolganlari ishlayapti.</span> Har xizmat mustaqil.'};g.append(d)})}
+const rs=()=>{mk('m1','c1',1);mk('m2','c2',0)};rs();$('rst').onclick=rs;
+
+const B=['Frontend','API','Biznes-mantiq','Baza','Kesh','Autentifikatsiya'],on=new Set();
+B.forEach(b=>{const x=document.createElement('button');x.className='g';x.textContent=b;x.onclick=()=>{on.has(b)?on.delete(b):on.add(b);x.classList.toggle('sel');chk()};$('blk').append(x)});
+function chk(){const h=n=>on.has(n),m=[];let p=0;
+if(h('Frontend')){h('API')?(p+=20,m.push(['ok','Frontend API orqali ma’lumot oladi.'])):m.push(['bad','Frontend serverga ulanmagan — ma’lumot kelmaydi.'])}
+if(h('API')){h('Baza')?(p+=20,m.push(['ok','API ma’lumotni bazada saqlaydi.'])):m.push(['bad','Bazasiz API hech narsani saqlay olmaydi.']);
+h('Biznes-mantiq')?(p+=20,m.push(['ok','Qoidalar alohida qatlamda — o’zgartirish oson.'])):m.push(['warn','Qoidalar API ichiga aralashib ketadi.']);
+h('Autentifikatsiya')?(p+=20,m.push(['ok','Foydalanuvchi shaxsi tekshiriladi.'])):m.push(['bad','Autentifikatsiyasiz har kim kira oladi!'])}
+if(h('Baza')&&!h('API'))m.push(['bad','Frontend bazaga to’g’ridan-to’g’ri tegmasligi kerak — xavfli.']);
+if(h('Baza')&&h('Kesh')){p+=20;m.push(['ok','Kesh tez-tez so’raladigan ma’lumotni tezlashtiradi.'])}else if(h('Baza'))m.push(['warn','Keshsiz yuklama oshganda tizim sekinlashadi.']);
+if(p>=100)m.push(['ok','🏆 Ajoyib arxitektura!']);
+$('mt').style.width=p+'%';$('msg').innerHTML=m.map(x=>'<li class="'+x[0]+'">'+x[1]+'</li>').join('')}
+
+const Q=[['Qatlamli arxitekturaning asosiy foydasi nima?',['Dastur tezroq ishlaydi','Har qatlamni mustaqil o’zgartirish mumkin','Kod hajmi kamayadi'],1,'Qatlamlar mas’uliyatni ajratadi, shuning uchun o’zgarish boshqalarni buzmaydi.'],
+['MVC’da so’rovni qabul qilib, Model va View’ni bog’laydigan qism?',['Controller','View','Model'],0,'Controller — so’rov boshqaruvchisi (Express’da route).'],
+['Mikroservisda bitta xizmat ishdan chiqsa nima bo’ladi?',['Butun tizim to’xtaydi','Faqat shu xizmat to’xtaydi','Baza o’chadi'],1,'Xizmatlar mustaqil, shuning uchun nosozlik ajratiladi.'],
+['Kichik jamoa yangi loyihani nimadan boshlagani maqul?',['Monolitdan','20 ta mikroservisdan','Arxitekturasiz'],0,'Monolit oddiyroq; kerak bo’lsa keyin bo’linadi.'],
+['Frontend bazaga to’g’ridan-to’g’ri ulanishi nega yomon?',['Chiroyli emas','Xavfsizlik va nazorat yo’qoladi','Sekin ishlaydi'],1,'Himoya va qoidalar API/mantiq qatlamida bo’lishi kerak.']];
+Q.push(['API nima?',['Ma’lumotlar bazasining turi','Dizayn dasturi','Frontend va server o’rtasidagi «eshik»: so’rovlarni qabul qiladi'],2,'API — dasturlar bir-biri bilan gaplashadigan eshik. Frontend bazaga emas, API’ga murojaat qiladi.'],['Kesh nima uchun kerak?',['Tez-tez so’raladigan ma’lumotni tez berish uchun','Ma’lumotni abadiy saqlash uchun','Parolni shifrlash uchun'],0,'Kesh tez ochiladigan nusxa: bazaga har safar bormasdan javob beradi.'],['MVC’da Model nima uchun javob beradi?',['Tugma va sahifa ko’rinishi','So’rovni yo’naltirish','Ma’lumot va uning qoidalari'],2,'Model — ma’lumot, qoidalar va bazaga murojaat. Ko’rinish View’da, yo’naltirish Controller’da.'],['«Semiz controller» muammosi nima?',['Controller ichiga qoida va baza ishi ham yozib yuboriladi','Controller juda tez ishlaydi','Controller umuman bo’lmaydi'],0,'Controller yupqa bo’lishi kerak: faqat yo’naltiradi, ishni boshqa qatlam qiladi.'],['Autentifikatsiya nimani tekshiradi?',['Dastur tezligini','Foydalanuvchi kimligini («Siz kimsiz?»)','Baza hajmini'],1,'Login, parol yoki token orqali foydalanuvchi shaxsi tasdiqlanadi.']);function countUp(n){let c=0;const t=setInterval(()=>{$('sn').textContent=c;if(c>=n)clearInterval(t);c++},130)}function boom(){for(let k=0;k<90;k++){const d=document.createElement('div');d.className='cf';d.style.cssText='left:'+Math.random()*100+'vw;background:hsl('+Math.random()*360+',90%,60%);--x:'+(Math.random()*240-120)+'px;--d:'+(2+Math.random()*2.5)+'s';document.body.append(d);setTimeout(()=>d.remove(),4800)}}let q=0,sc=0;
+function ask(){if(q>=Q.length){$('qn').textContent='';$('qq').innerHTML='Natija: <span id="sn" class="ac">0</span> / '+Q.length+(sc==Q.length?' 🏆':'');countUp(sc);if(sc>=Math.ceil(Q.length*.8))boom();$('qo').innerHTML='';$('qe').textContent='';$('qx').textContent='↻ Qaytadan';$('qx').style.display='inline-block';return}
+const z=Q[q];$('qn').textContent=(q+1)+'/'+Q.length;$('qq').textContent=z[0];$('qe').textContent='';$('qx').style.display='none';$('qo').innerHTML='';
+z[1].forEach((t,k)=>{const b=document.createElement('button');b.className='g opt';b.textContent=t;b.onclick=()=>{if($('qx').style.display=='inline-block')return;const r=k==z[2];sc+=r;b.style.borderColor=r?'var(--ok)':'var(--bad)';b.classList.add(r?'pop':'shk');if(!r)$('qo').children[z[2]].style.borderColor='var(--ok)';$('qe').innerHTML=(r?'<span class="ok">To’g’ri! </span>':'<span class="bad">Noto’g’ri. </span>')+z[3];$('qx').style.display='inline-block'};$('qo').append(b)})}
+$('qx').onclick=()=>{if(q>=Q.length){q=0;sc=0;$('qx').textContent='Keyingisi →'}else q++;ask()};ask();
+</script>
+</body>
+</html>
